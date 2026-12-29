@@ -1,0 +1,23 @@
+name: Render video
+on: workflow_dispatch
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 20}
+      - name: Unzip proyek
+        run: unzip -o somebody.zip
+      - name: Salin foto
+        run: cp foto/foto* proyek/public/ 2>/dev/null || echo "Tidak ada foto, pakai gradasi"
+      - name: Pasang ffmpeg dan tesseract
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg tesseract-ocr
+      - name: Baca subtitle k2
+        working-directory: proyek
+        run: python3 scripts/ocr.py && cat public/lirik.json
+      - name: Render
+        working-directory: proyek
+        run: npm install && npm run render
+      - uses: actions/upload-artifact@v4
+        with: {name: video, path: proyek/out/video.mp4}
