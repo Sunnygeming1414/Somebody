@@ -1,23 +1,24 @@
-name: Render video
-on: workflow_dispatch
+name: Render Lonceng Sore Part 2
+on:
+  workflow_dispatch:
 jobs:
   render:
     runs-on: ubuntu-latest
+    timeout-minutes: 360
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: {node-version: 20}
       - name: Unzip proyek
-        run: unzip -o somebody.zip
-      - name: Salin foto
-        run: cp foto/foto* proyek/public/ 2>/dev/null || echo "Tidak ada foto, pakai gradasi"
-      - name: Pasang ffmpeg dan tesseract
-        run: sudo apt-get update && sudo apt-get install -y ffmpeg tesseract-ocr
-      - name: Baca subtitle k2
-        working-directory: proyek
-        run: python3 scripts/ocr.py && cat public/lirik.json
+        run: unzip -o lonceng-sore-part2.zip -d project
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install
+        working-directory: project
+        run: npm ci
       - name: Render
-        working-directory: proyek
-        run: npm install && npm run render
+        working-directory: project
+        run: npm run render
       - uses: actions/upload-artifact@v4
-        with: {name: video, path: proyek/out/video.mp4}
+        with:
+          name: lonceng-sore-part2
+          path: project/out/lonceng-sore-part2.mp4
